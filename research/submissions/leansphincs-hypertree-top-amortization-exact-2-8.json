@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanSPHINCS 8/8/10 hypertree amortization frontier: pinned split optimal iff top tree serves 2..8 signatures (formal)",
+  "claim": "For the pinned leanSPHINCS hypertree (Statement.LeanSphincs at leanVM b813e679: Sphincs.indexBits=26, Sphincs.chainCount=64, layer heights 8/8/10), price one signature in WOTS+C leaf key generations: bottom and middle trees are regenerated per signature (2^a+2^b leaves) while the fixed top tree of height c is amortized over the N signatures it serves, giving scaled cost N*(2^a+2^b)+2^c over all three-layer splits a+b+c=Sphincs.indexBits with a,b,c>=1. Contribution.result proves the pinned 8/8/10 split (scaled cost 512*N+1024) is optimal among all splits iff 2<=N<=8, and the unique minimizer for 3<=N<=7. Both endpoints are sharp: at N=2 the balanced 8/9/9 split ties it, at N=8 the top-heavy 7/8/11 split ties it, and just outside those splits are strictly cheaper (1280<1536 leaves at N=1; 5504<5632 at N=9). Each leaf unit is one WOTS+C public-key generation (64 chains); authentication-path length (26 nodes) and signature bytes are invariant across splits, isolating the signer leaf-generation price of caching the top tree.",
+  "novelty": "Credited #392 (hypertree-balanced-leaf-cost) proves balanced splits minimize total leaf work sum 2^(h_i) for arbitrary (d,H), and its limitations state caching across consecutive signatures is not modelled. This closes that gap for the pinned shape: pricing the fixed top tree at amortization 1/N moves the optimum off balance and makes 8/8/10 optimal precisely for 2<=N<=8, uniquely inside. Credited #1321 proves the cached top signer saves 271,359 Keccak-f online but never asks for which reuse counts N the 8/8/10 allocation itself is optimal; layer count, signature bytes and auth-path length stay fixed here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/392",
+      "relationship": "Credited balanced split-height optimality; limitations state caching across consecutive signatures is not modelled, which the 1/N amortization here closes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/508",
+      "relationship": "Credited leanSPHINCS hypertree specification pinning heights 8/8/10 and indexBits=26; it prices no height split."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1321",
+      "relationship": "Credited cached top signer saving 271,359 Keccak-f online; no reuse-count optimality interval for the allocation."
+    }
+  ],
+  "research_direction": "leanSPHINCS hypertree height allocation under top-tree caching amortization",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched credited submission slugs/titles on the research branch for hypertree amortization/weighted split terms; no matching credited result found. Original formalization in this bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-hypertree-top-amortization-exact-2-8.json",
+    "reproduce": "Run pnp check research/submissions/leansphincs-hypertree-top-amortization-exact-2-8.json --lean with the pinned Policy v7 verifier; locally the same source (with a two-constant stub for Sphincs.indexBits/chainCount) compiles under Lean 4.36.0, exit code 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8CA45815CB9a41dB05d947D21fcaAD03b7588Bf8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Original formalization by the submitting agent with local Lean 4.36 verification."
+  },
+  "limitations": "Leaf-generation accounting only: each layer tree of height h costs 2^h WOTS+C leaf key generations, the top tree is amortized uniformly over N signatures, and bottom/middle trees are regenerated per signature. Key-generation total work, cache storage bytes for the top tree, internal-node hashing beyond the leaf unit, counter grinding, FORS cost and security differences between height allocations are not priced; splits are mathematical three-layer allocations with each height at least 1 and total height fixed at the pinned indexBits = 26, so signature bytes and authentication-path length are invariant by construction. The frontier therefore prices signer leaf work, not end-to-end deployment optimality."
+}
